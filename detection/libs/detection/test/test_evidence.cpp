@@ -254,8 +254,9 @@ TEST(Evidence, ABodyTheImageCutsNamesOnlyANearTrack) {
   Evidence evidence(params);
   // The camera 0.47 m over the floor (tracks on the floor at z = 0), its frame
   // 90 degrees wide; a person beside it fills the view, their box the image's
-  // full width and cut by its top (as camera 2's [0, 0, 768, 627] of 1
-  // November), its bottom at a ray that would put feet 5.5 m out.
+  // full width and cut by its top (as a recorded box of
+  // camera 2, [0, 0, 768, 627]), its bottom at a ray that would put feet
+  // 5.5 m out.
   const auto depression = [](double range) {
     return static_cast<float>(std::atan2(0.47, range));
   };
@@ -309,7 +310,7 @@ TEST(Evidence, ABodyTheImageCutsNamesOnlyANearTrack) {
   evidence.apply(wide(1.5, 0.9), at09, 1.0, Pose{});
   EXPECT_EQ(at09[0].named_frames, 1u);
   // Any box is so: one 50 degrees wide inside the image (camera 2's
-  // [0, 0, 640, 680] at 213 s of the venue walk) is a body within 2.14 m.
+  // [0, 0, 640, 680] on a recorded walk) is a body within 2.14 m.
   const auto broad = [&](double stamp, double x) {
     Frame f = frame(stamp);
     f.origin_z = 0.47;
@@ -349,7 +350,7 @@ TEST(Evidence, ABodyCutByTheTopIsJudgedLevelWhateverBasesTilt) {
   EXPECT_EQ(column[0].named_frames, 0u);
 }
 
-TEST(Evidence, AHeadBoxedAgainNamesNoColumnFartherOn_Run1106At457_9) {
+TEST(Evidence, AHeadBoxedAgainNamesNoColumnFartherOn) {
   Params params;
   // A box seen from the camera at `origin_z` in Base, Base at `base` in the
   // people frame: its bearing and bottom from the floor point `feet` (or any
@@ -374,9 +375,9 @@ TEST(Evidence, AHeadBoxedAgainNamesNoColumnFartherOn_Run1106At457_9) {
         static_cast<float>(std::atan2(hi.z, std::hypot(hi.x, hi.y)));
   };
   // The robot level with the camera 0.47 m up in Base; Base 0.47 m over the
-  // floor with the camera at its height (from review: Base's z is not the camera's
-  // height over the floor); and that Base pitched 5 degrees nose down (from review:
-  // the rays are judged level).
+  // floor with the camera at its height (Base's z is not the camera's
+  // height over the floor); and that Base pitched 5 degrees nose down (the
+  // rays are judged level).
   const double eye = 0.47;
   const std::array<std::pair<Pose, double>, 3> robots = {{
       {Pose{}, eye},
@@ -444,7 +445,7 @@ TEST(Evidence, ABoxCutByTheImagesTopSharesNoHead) {
   EXPECT_EQ(tracks[1].named_frames, 1u);
 }
 
-TEST(Evidence, AColumnBehindAPersonLosesItsNameTheirBoxCannotBeIt_V2b345) {
+TEST(Evidence, AColumnBehindAPersonLosesItsNameTheirBoxCannotBeIt) {
   Params params;
   Evidence evidence(params);
   // From a recorded walk: two people in front (1.3 m), an
@@ -477,7 +478,7 @@ TEST(Evidence, AColumnBehindAPersonLosesItsNameTheirBoxCannotBeIt_V2b345) {
   EXPECT_TRUE(unknown[1].named(params));
 }
 
-TEST(Evidence, AColumnBeyondFiveMetresLosesItsNameToo_Crowd210) {
+TEST(Evidence, AColumnBeyondFiveMetresLosesItsNameToo) {
   Params params;
   Evidence evidence(params);
   // From a crowd test: a stack of clear storage boxes 6.6 m

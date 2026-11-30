@@ -421,7 +421,7 @@ TEST(Persons, ANamedPersonOutlivesAnUnseenOneBesideItWhateverTheirAges) {
 // person at the robot under two ids; in a walk: a ghost
 // track on a person): the merged track's person goes on with the survivor's at
 // once, never held 2.5 s as an orphan beside it.
-TEST(Persons, ATrackMergedIntoASurvivorTakesNoOrphanAlong_Crowd86_6_V2b65_8) {
+TEST(Persons, ATrackMergedIntoASurvivorTakesNoOrphanAlong) {
   Params params;
   Persons persons(params);
   // Two persons established apart, then on one body.

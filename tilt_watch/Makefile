@@ -2,6 +2,8 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := build
 .PHONY: build test run clean help ros
+# One target after the other, also under `make -j`: `clean build` must not race.
+.NOTPARALLEL:
 
 # Arguments for the node, as in: make run ARGS="--ros-args -p tilted_rad:=0.25"
 ARGS ?=

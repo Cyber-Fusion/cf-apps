@@ -45,60 +45,80 @@ missing=0
 
 # ============================== The packages ================================ #
 
-# TensorRT's runtime and its headers must be one version: the newest runtime of major
-# version 10 this board's repository offers decides, and every TensorRT package is asked
-# for at exactly that version (unasked, apt takes newer headers than the runtime). The -dev
-# packages are left out: they carry 3.5 GB of static libraries the app never links, and the
-# one thing needed from them, the ONNX parser's header, is taken out of its package below.
-trt_version() { apt-cache policy libnvinfer10 2>/dev/null | awk '/Candidate:/ {print $2}'; }
-
+# TensorRT's runtime and its headers must be one version. The runtime's decides when one is
+# installed (this board's own, or an earlier run's), else the newest of major version 10 that
+# this board's repository offers; every TensorRT package is asked for at exactly that version
+# (unasked, apt takes newer headers than the runtime). The -dev packages are left out: they
+# carry 3.5 GB of static libraries the app never links, and the one thing needed from them,
+# the ONNX parser's header, is taken out of its package below.
 TRT_PACKAGES="libnvinfer10 libnvinfer-plugin10 libnvonnxparsers10 libnvinfer-headers-dev"
 OTHER_PACKAGES="cuda-nvcc-$CUDA cuda-cudart-dev-$CUDA nlohmann-json3-dev libjpeg-dev libgtest-dev"
 
-installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
+# Installed, held or not (a held package's status reads `hold ok installed`).
+installed() { [ "$(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null)" = installed ]; }
+version_of() { dpkg-query -W -f='${Version}' "$1" 2>/dev/null; }
+candidate() { apt-cache policy libnvinfer10 2>/dev/null | awk '/Candidate:/ {print $2}'; }
+
+want=""
+if installed libnvinfer10; then want="$(version_of libnvinfer10)"; fi
 
 need=""
-for p in $TRT_PACKAGES $OTHER_PACKAGES; do
+for p in $TRT_PACKAGES; do
+  if ! installed "$p" || [ "$(version_of "$p")" != "$want" ]; then need="$need $p"; fi
+done
+for p in $OTHER_PACKAGES; do
   installed "$p" || need="$need $p"
 done
 
-if [ -n "$need" ]; then
-  if [ "$CHECK" = 1 ]; then
-    say "not installed:$need"
-    missing=1
-  else
-    v="$(trt_version)"
-    case "$v" in
-      10.*) ;;
-      *)
-        say "this board's apt offers no TensorRT 10 (libnvinfer10 reads '${v:-nothing}'): is it a Jetson with NVIDIA's repository?" >&2
-        exit 1
-        ;;
-    esac
-    pinned=""
-    for p in $TRT_PACKAGES; do pinned="$pinned $p=$v"; done
-    say "installing TensorRT $v, CUDA ${CUDA/-/.}'s compiler and the build dependencies"
-    # shellcheck disable=SC2086
-    $SUDO apt-get update
-    # shellcheck disable=SC2086
-    $SUDO apt-get install --no-install-recommends -y $pinned $OTHER_PACKAGES
-    # Held, so a later upgrade cannot move the headers away from the runtime.
-    # shellcheck disable=SC2086
-    $SUDO apt-mark hold $TRT_PACKAGES >/dev/null
-  fi
+if [ -z "$need" ]; then
+  say "the packages are installed (TensorRT $want)"
+elif [ "$CHECK" = 1 ]; then
+  say "not installed, or not at the runtime's version:$need"
+  missing=1
 else
-  say "the packages are installed"
+  # The lists first: a candidate read from stale lists is a version apt can no longer fetch.
+  # shellcheck disable=SC2086
+  $SUDO apt-get update
+  [ -n "$want" ] || want="$(candidate)"
+  case "$want" in
+    10.*) ;;
+    *)
+      say "this board's apt offers no TensorRT 10 (libnvinfer10 reads '${want:-nothing}'): is it a Jetson with NVIDIA's repository?" >&2
+      exit 1
+      ;;
+  esac
+  pinned=""
+  for p in $TRT_PACKAGES; do pinned="$pinned $p=$want"; done
+  say "installing TensorRT $want, CUDA ${CUDA/-/.}'s compiler and the build dependencies"
+  # A TensorRT package this script held at another version is moved to the runtime's.
+  # shellcheck disable=SC2086
+  $SUDO apt-get install --no-install-recommends --allow-downgrades --allow-change-held-packages -y $pinned $OTHER_PACKAGES
+fi
+
+# Held, so a later upgrade cannot move the headers away from the runtime, or the runtime away
+# from the engine built for it (`sudo apt-mark unhold <packages>` lets them go again).
+if [ "$CHECK" = 0 ]; then
+  held="$(apt-mark showhold 2>/dev/null || true)"
+  unheld=""
+  for p in $TRT_PACKAGES; do
+    printf '%s\n' "$held" | grep -qx "$p" || unheld="$unheld $p"
+  done
+  if [ -n "$unheld" ]; then
+    # shellcheck disable=SC2086
+    $SUDO apt-mark hold $unheld >/dev/null
+    say "held at $want:$unheld"
+  fi
 fi
 
 # ======================== The ONNX parser's header ========================== #
 
-as_owner mkdir -p data
 HEADERS=data/tensorrt/include
-installed_trt() { dpkg-query -W -f='${Version}' libnvinfer10 2>/dev/null; }
 # The header's version is the installed runtime's, noted beside it.
-header_ok() { [ -r "$HEADERS/NvOnnxParser.h" ] && [ "$(cat "$HEADERS/version" 2>/dev/null)" = "$(installed_trt)" ]; }
+header_ok() { [ -r "$HEADERS/NvOnnxParser.h" ] && [ "$(cat "$HEADERS/version" 2>/dev/null)" = "$(version_of libnvinfer10)" ]; }
 
 if [ -r /usr/include/aarch64-linux-gnu/NvOnnxParser.h ] || [ -r /usr/include/NvOnnxParser.h ]; then
+  # The -dev package is installed: apt keeps it at its runtime's version, and the build takes
+  # the board's header before the one in data/.
   say "the ONNX parser's header is installed on this board"
 elif header_ok; then
   say "the ONNX parser's header is in data/ at the runtime's version"
@@ -106,13 +126,15 @@ elif [ "$CHECK" = 1 ]; then
   say "the ONNX parser's header is not in data/ (or not at the runtime's version)"
   missing=1
 else
-  v="$(installed_trt)"
+  v="$(version_of libnvinfer10)"
   tmp="$(as_owner mktemp -d)"
   say "taking the ONNX parser's header out of libnvonnxparsers-dev $v"
   (cd "$tmp" && as_owner apt-get download "libnvonnxparsers-dev=$v" >/dev/null)
   as_owner dpkg-deb --extract "$tmp"/libnvonnxparsers-dev_*.deb "$tmp/x"
+  as_owner rm -rf "$HEADERS"
   as_owner mkdir -p "$HEADERS"
-  as_owner cp "$tmp"/x/usr/include/*/NvOnnx*.h "$HEADERS/"
+  # Wherever the package keeps them (usr/include/<machine>/ on a Jetson).
+  as_owner find "$tmp/x" -name 'NvOnnx*.h' -exec cp {} "$HEADERS/" \;
   printf '%s\n' "$v" | as_owner tee "$HEADERS/version" >/dev/null
   as_owner rm -rf "$tmp"
   header_ok || { say "the ONNX parser's header could not be taken from its package" >&2; exit 1; }
@@ -129,6 +151,7 @@ elif [ "$CHECK" = 1 ]; then
   missing=1
 else
   say "fetching the model"
+  as_owner mkdir -p data
   as_owner curl --fail --location --silent --show-error --output "data/$MODEL.part" "$MODEL_URL"
   as_owner mv "data/$MODEL.part" "data/$MODEL"
   if ! model_ok; then

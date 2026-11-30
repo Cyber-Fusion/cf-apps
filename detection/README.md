@@ -28,17 +28,19 @@ source /etc/ayg/user/ros.bash
 make run
 ```
 
-`./install.sh --check` says what is missing and changes nothing. Without the engine the app
-still runs: it follows what the LiDAR sees, names nobody, and says `NO_ENGINE` in its
+`./install.sh --check` says what is missing and changes nothing. `install.sh` holds the
+TensorRT packages at the version it installed, so that an upgrade does not move them away
+from the engine built for them (`sudo apt-mark unhold` lets them go). Without the engine the
+app still runs: it follows what the LiDAR sees, names nobody, and says `NO_ENGINE` in its
 messages.
 
 ## How it works
 
 The LiDAR's cloud gives the columns standing on the floor and follows them as they move. A
-column is not yet a person: a chair and a pillar are columns too. The two front cameras name
-the people: a network finds persons in each picture, and a box names the column on its
-bearing. A named column is a person, with an id that stays theirs while the cloud follows
-them, also when they leave the cameras' view for a few seconds.
+column is not yet a person: a chair and a pillar are columns too. Cameras 1 and 2 name the
+people: a network finds persons in each picture, and a box names the column on its bearing,
+once two pictures agree. A named column is a person, with an id that stays theirs while the
+cloud follows them, also when they leave the cameras' view for a few seconds.
 
 The app works only while `/detection/people` has a reader. With nobody reading, it takes
 nothing from the robot; three seconds after the last reader leaves it lets go of the cloud
@@ -49,7 +51,7 @@ and the cameras again.
 | Reads | |
 |---|---|
 | `/lidar/points_raw_half` | the LiDAR's cloud at half its rate, with a time on every point |
-| `/camera1/color/image_raw/compressed`, `/camera2/...` | the two front cameras' pictures, the newest taken when used |
+| `/camera1/color/image_raw/compressed`, `/camera2/...` | the pictures of cameras 1 and 2, the newest taken when used; only with an engine |
 | `/state_estimator/odom` | the body's motion |
 | `/ayg_slam/status` | the SLAM pose and its session |
 | `/tf_static` | where the LiDAR sits on the body |
@@ -60,7 +62,8 @@ and the cameras again.
 | `/detection/people/boxes` | `ayg_msgs/PersonBoxes` | every processed picture's boxes |
 | `/detection/people/frames` | `sensor_msgs/CompressedImage` | the pictures people were named on, at most two a second a camera, only while read |
 
-`ayg docs detection` describes the messages field by field.
+`ayg docs detection` says what a message holds and how to read the stream; `ayg docs
+messages` has every field.
 
 The cloud and the pictures are the expensive part of `reads`: the main board sends them to
 the user board for as long as the app has a reader. Stop reading `/detection/people` and it
@@ -69,10 +72,11 @@ sends them no more.
 ## Calibration and parameters
 
 `src/detection/config/detection.yaml` holds the parameters and the two cameras'
-calibration: each camera's focal length, centre and mounting on the body. The values in it
-are one robot's. They are close enough on another robot of the same build to name the
-people in front of it; for boxes that must land exactly, measure your own and put them
-there.
+calibration: each camera's picture size, focal length, centre and mounting on the body. The
+values in it were measured on one robot and are a starting point on another: a box names
+the column on its bearing, so a camera mounted a few degrees off names the wrong one. Measure
+your own and put them there. A camera that sends another picture size than the one written
+there is not used.
 
 One parameter for a run:
 
@@ -114,5 +118,5 @@ needs the engine: `DETECTION_ENGINE=$PWD/data/dfine_n_coco_640_b1.fp16.engine ma
 
 D-FINE-N trained on COCO, Apache License 2.0: see [NOTICE](NOTICE). `install.sh` fetches it
 and checks it against `models.sha256`. The TensorRT engine `make engine` builds from it
-belongs to one board: it is keyed to the model, TensorRT's version and the GPU, and the app
-refuses an engine with another key instead of failing on it.
+is built on the board that uses it: it is keyed to the model, TensorRT's version and the
+GPU, and the app refuses an engine with another key instead of failing on it.

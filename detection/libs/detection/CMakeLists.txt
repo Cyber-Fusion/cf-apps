@@ -65,7 +65,7 @@ find_path(NVINFER_INCLUDE NvInfer.h PATH_SUFFIXES aarch64-linux-gnu
                                                   x86_64-linux-gnu)
 find_path(
   NVONNXPARSER_INCLUDE NvOnnxParser.h
-  HINTS ${DETECTION_TENSORRT_INCLUDE}
+  PATHS ${DETECTION_TENSORRT_INCLUDE}
   PATH_SUFFIXES aarch64-linux-gnu x86_64-linux-gnu)
 # The runtime's own files serve: the unversioned names belong to the same -dev
 # packages.
