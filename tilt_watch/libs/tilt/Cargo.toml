@@ -1,0 +1,16 @@
+[package]
+name = "tilt"
+version = "0.1.0"
+edition = "2021"
+description = "Is the body level, tilted or over: a small rule with hysteresis. No ROS."
+license = "MIT"
+
+[lib]
+# rlib: what another Rust crate and `cargo test` use. staticlib: what the C++ node links.
+crate-type = ["rlib", "staticlib"]
+
+# No dependencies: it builds with no network.
+
+[profile.release]
+# A panic ends the program where it happens and never unwinds into the C++ that called.
+panic = "abort"

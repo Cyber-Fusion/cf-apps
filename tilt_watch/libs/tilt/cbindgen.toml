@@ -1,0 +1,11 @@
+# The C header of this crate's C API (src/capi.rs), written by `cbindgen` when the ROS
+# package builds: nobody writes tilt.h by hand, so it cannot disagree with the Rust.
+language = "C"
+cpp_compat = true
+include_guard = "TILT_H"
+autogen_warning = "/* Written by cbindgen from libs/tilt. Do not edit. */"
+style = "type"
+
+[enum]
+# TiltState::Level is TILT_STATE_LEVEL in C: an enum's names are global there.
+rename_variants = "QualifiedScreamingSnakeCase"

@@ -1,0 +1,7 @@
+# What colcon and cargo write when an app is built in place.
+build/
+install/
+log/
+target/
+# What an app fetches or builds for this machine (a model, an engine).
+data/
