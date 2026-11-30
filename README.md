@@ -26,9 +26,9 @@ with the same parts:
 
 What holds for every app:
 
-- **It runs beside the robot's own software, not inside it.** An app runs on any computer on
-  the robot's graph. It is kept off the one that holds the robot on its legs, which carries
-  nothing else.
+- **It runs beside the robot's own software, not inside it.** The computer that holds the
+  robot on its legs carries nothing else, and an app never runs there. On an Ayg that
+  computer is the main board, and an app runs on the user board.
 - **The logic is a library, the node is thin.** The rule, the state machine or the tracker
   lives in `libs/`, with its tests and no ROS. It is written in Rust; where the data is heavy
   (a full cloud, a picture) it is C++. The node in `src/` subscribes, publishes and calls the
@@ -59,9 +59,9 @@ needs beyond that: `detection` has an `install.sh` to run once.
 
 ### On an Ayg
 
-Ayg is the robot these apps run on today. It carries them on its user board, the computer
-inside the robot that is yours, in `~/cf-apps`, and `/etc/ayg/user/ros.bash` puts a shell on
-the robot's graph:
+Ayg is the robot these apps run on today. An app runs on its user board, the computer inside
+the robot that is yours, and never on its main board. The apps are there in `~/cf-apps`, and
+`/etc/ayg/user/ros.bash` puts a shell on the robot's graph:
 
 ```sh
 source /etc/ayg/user/ros.bash
