@@ -54,18 +54,18 @@ endif()
 # laptop, CI) builds and tests the tracking target alone.
 option(DETECTION_NETWORK "Build the TensorRT detector" ON)
 find_package(CUDAToolkit QUIET)
-# The ONNX parser's header where it is not on the system's include path: its
-# package depends on gigabytes of static libraries nothing here links, so the
-# app's install.sh takes the header out of the package into the app's data/
-# folder instead of installing it.
+# The ONNX parser's header: its package depends on gigabytes of static
+# libraries nothing here links, so the app's install.sh takes the header out
+# of the package into the app's data/ folder, at the runtime's version, and
+# that copy is looked for first (a board's own may be another version's).
 set(DETECTION_TENSORRT_INCLUDE
     "${CMAKE_CURRENT_SOURCE_DIR}/../../data/tensorrt/include"
-    CACHE PATH "Where NvOnnxParser.h is, when not on the system's include path")
+    CACHE PATH "Where install.sh puts NvOnnxParser.h")
 find_path(NVINFER_INCLUDE NvInfer.h PATH_SUFFIXES aarch64-linux-gnu
                                                   x86_64-linux-gnu)
 find_path(
   NVONNXPARSER_INCLUDE NvOnnxParser.h
-  PATHS ${DETECTION_TENSORRT_INCLUDE}
+  HINTS ${DETECTION_TENSORRT_INCLUDE}
   PATH_SUFFIXES aarch64-linux-gnu x86_64-linux-gnu)
 # The runtime's own files serve: the unversioned names belong to the same -dev
 # packages.

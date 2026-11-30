@@ -29,7 +29,7 @@ engine: build ## Build this board's TensorRT engine from the model (once; about 
 	@[ -x $(ENGINE_TOOL) ] || { echo "the build found no CUDA or TensorRT: run ./install.sh, then make clean build" >&2; exit 1; }
 	@[ -r data/$(ONNX) ] || { echo "data/$(ONNX) is missing: run ./install.sh" >&2; exit 1; }
 	@cd data && sha256sum --check --quiet --ignore-missing ../models.sha256
-	@if $(ENGINE_TOOL) check $(ONNX_SHA) $(ENGINE) >/dev/null 2>&1; then \
+	@if [ -s $(ENGINE) ] && $(ENGINE_TOOL) check $(ONNX_SHA) $(ENGINE) >/dev/null 2>&1; then \
 		echo "the engine is this board's already: nothing to build"; \
 	else \
 		$(ENGINE_TOOL) build data/$(ONNX) $(ONNX_SHA) $(ENGINE); \

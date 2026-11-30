@@ -97,13 +97,16 @@ fi
 
 # Held, so a later upgrade cannot move the headers away from the runtime, or the runtime away
 # from the engine built for it (`sudo apt-mark unhold <packages>` lets them go again).
-if [ "$CHECK" = 0 ]; then
-  held="$(apt-mark showhold 2>/dev/null || true)"
-  unheld=""
-  for p in $TRT_PACKAGES; do
-    printf '%s\n' "$held" | grep -qx "$p" || unheld="$unheld $p"
-  done
-  if [ -n "$unheld" ]; then
+held="$(apt-mark showhold 2>/dev/null || true)"
+unheld=""
+for p in $TRT_PACKAGES; do
+  if installed "$p" && ! grep -qx "$p" <<<"$held"; then unheld="$unheld $p"; fi
+done
+if [ -n "$unheld" ]; then
+  if [ "$CHECK" = 1 ]; then
+    say "installed but not held:$unheld"
+    missing=1
+  else
     # shellcheck disable=SC2086
     $SUDO apt-mark hold $unheld >/dev/null
     say "held at $want:$unheld"
@@ -116,11 +119,9 @@ HEADERS=data/tensorrt/include
 # The header's version is the installed runtime's, noted beside it.
 header_ok() { [ -r "$HEADERS/NvOnnxParser.h" ] && [ "$(cat "$HEADERS/version" 2>/dev/null)" = "$(version_of libnvinfer10)" ]; }
 
-if [ -r /usr/include/aarch64-linux-gnu/NvOnnxParser.h ] || [ -r /usr/include/NvOnnxParser.h ]; then
-  # The -dev package is installed: apt keeps it at its runtime's version, and the build takes
-  # the board's header before the one in data/.
-  say "the ONNX parser's header is installed on this board"
-elif header_ok; then
+# Always the copy in data/, also on a board that has the -dev package: the build looks there
+# first, so the header it compiles against is the one whose version was checked here.
+if header_ok; then
   say "the ONNX parser's header is in data/ at the runtime's version"
 elif [ "$CHECK" = 1 ]; then
   say "the ONNX parser's header is not in data/ (or not at the runtime's version)"

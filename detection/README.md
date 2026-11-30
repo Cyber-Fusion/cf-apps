@@ -30,9 +30,11 @@ make run
 
 `./install.sh --check` says what is missing and changes nothing. `install.sh` holds the
 TensorRT packages at the version it installed, so that an upgrade does not move them away
-from the engine built for them (`sudo apt-mark unhold` lets them go). Without the engine the
-app still runs: it follows what the LiDAR sees, names nobody, and says `NO_ENGINE` in its
-messages.
+from the engine built for them. To let them go:
+`sudo apt-mark unhold libnvinfer10 libnvinfer-plugin10 libnvonnxparsers10 libnvinfer-headers-dev`.
+
+Without the engine the app still runs: it follows what the LiDAR sees, names nobody, and
+says `NO_ENGINE` in its messages.
 
 ## How it works
 
@@ -75,8 +77,8 @@ sends them no more.
 calibration: each camera's picture size, focal length, centre and mounting on the body. The
 values in it were measured on one robot and are a starting point on another: a box names
 the column on its bearing, so a camera mounted a few degrees off names the wrong one. Measure
-your own and put them there. A camera that sends another picture size than the one written
-there is not used.
+your own and put them there. A calibration holds for the picture size written beside it:
+run the cameras at that size.
 
 One parameter for a run:
 
