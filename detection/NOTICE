@@ -1,0 +1,15 @@
+detection uses a model it does not carry in this repository.
+
+D-FINE-N, trained on COCO (dfine_n_coco_640_b1.onnx)
+  Code:    https://github.com/Peterande/D-FINE, Apache License 2.0, exported at commit 956d1709
+  Weights: the official dfine_n_coco.pth of the dfinev1.0 release
+           (sha256 41973938d2784d38a9836990d805b8392855ebf611aba55f0f7add90e110744c).
+           The maintainers state in Peterande/D-FINE#357 that the COCO-only checkpoints are
+           Apache License 2.0. The Objects365-derived checkpoints are not used.
+  Export:  tools/export_dfine.py in this folder: a static batch-1 ONNX, unchanged weights.
+
+install.sh fetches the ONNX and checks it against models.sha256. The Apache License 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+The packages install.sh installs with apt (NVIDIA CUDA, NVIDIA TensorRT, nlohmann/json,
+libjpeg-turbo, GoogleTest) come from the board's own repositories under their own licenses.

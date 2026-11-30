@@ -1,0 +1,32 @@
+# Each app's library is tested here without a robot and without ROS: that is what the split
+# between a library and a thin node buys. The nodes themselves are built on a user board.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tilt_watch:
+    name: tilt_watch · the library
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: cargo test
+        working-directory: tilt_watch/libs/tilt
+        run: cargo test --locked
+
+  detection:
+    name: detection · the library, no GPU
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y cmake g++ nlohmann-json3-dev libjpeg-dev libgtest-dev
+      - name: make test
+        run: make -C detection/libs/detection test
+      - name: shellcheck install.sh
+        run: shellcheck detection/install.sh

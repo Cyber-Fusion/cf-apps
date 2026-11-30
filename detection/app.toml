@@ -1,0 +1,18 @@
+name = "detection"
+description = "The people the robot sees: where each one is, and which one they stay"
+moves_the_body = false
+# Taken from the main board only while /detection/people has a reader. The cloud and the two
+# cameras' pictures are the expensive ones.
+reads = [
+  "/lidar/points_raw_half",
+  "/camera1/color/image_raw/compressed",
+  "/camera2/color/image_raw/compressed",
+  "/state_estimator/odom",
+  "/ayg_slam/status",
+  "/tf_static",
+]
+publishes = [
+  "/detection/people",
+  "/detection/people/boxes",
+  "/detection/people/frames",
+]

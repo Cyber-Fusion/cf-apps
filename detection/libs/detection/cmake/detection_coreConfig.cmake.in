@@ -1,0 +1,9 @@
+# detection_core: the tracking and jpeg targets, and the network target when it was built (it needs CUDA).
+@PACKAGE_INIT@
+include(CMakeFindDependencyMacro)
+find_dependency(nlohmann_json 3)
+find_dependency(JPEG)
+if(@DETECTION_HAS_NETWORK@)
+  find_dependency(CUDAToolkit)
+endif()
+include("${CMAKE_CURRENT_LIST_DIR}/detection_coreTargets.cmake")

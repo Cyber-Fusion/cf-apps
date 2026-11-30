@@ -6,6 +6,7 @@ your own.
 | App | What it does | Moves the body |
 |---|---|---|
 | [`tilt_watch`](tilt_watch) | Says when the body is level, tilted or over. The small one: start from it | no |
+| [`detection`](detection) | The people the robot sees: where each one is, and which one they stay | no |
 
 ## What an app is
 
@@ -19,6 +20,7 @@ graph. Every app is one folder with the same parts:
   Makefile       make build | test | run | clean
   libs/<name>/   the logic: a library that knows nothing of ROS, tested without a robot
   src/<pkg>/     the ROS 2 package: a thin C++ node that only moves messages
+  install.sh     only where the board lacks something the app needs
 ```
 
 What holds for every app:
@@ -36,6 +38,8 @@ What holds for every app:
   so a full cloud or a camera's pictures are the expensive ones. `moves_the_body` says
   whether the app can command the body.
 - **Nothing starts by itself.** `make run` starts an app in your terminal and Ctrl-C stops it.
+- **Its names are its own.** Packages named `ayg_*` are the robot's; an app takes another
+  name, so it never stands in for a part of the robot.
 
 ## Run an app
 
@@ -54,7 +58,8 @@ package's. `make clean` removes what the build wrote. If `~/cf-apps` is not on t
 git clone https://github.com/Cyber-Fusion/cf-apps ~/cf-apps
 ```
 
-An app's own `README.md` says what it needs beyond that.
+An app's own `README.md` says what it needs beyond that: `detection` has an `install.sh` to
+run once.
 
 ## Write your own
 

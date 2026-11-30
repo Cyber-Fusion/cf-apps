@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>detection</name>
+  <version>0.1.0</version>
+  <description>The people an Ayg robot sees, on the graph: a thin node over the app's library (detection_core) publishing /detection/people (ayg_msgs/People v2) and /detection/people/boxes</description>
+  <maintainer email="apps@cyberfusion.invalid">CyberFusion</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_msgs</depend>
+  <depend>ayg_msgs</depend>
+  <depend>detection_core</depend>
+  <depend>nlohmann-json-dev</depend>
+  <depend>libjpeg</depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>geometry_msgs</test_depend>
+  <test_depend>ament_index_python</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

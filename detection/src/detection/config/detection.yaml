@@ -1,0 +1,46 @@
+# The detector's parameters and the cameras' calibration.
+#
+# Each camera: the upright frame the calibration holds for (width, height), the focal length and
+# centre in its pixels, and its mounting in Base as yaw, pitch, roll from "looking straight ahead,
+# upright" (degrees; yaw left, pitch up) and the optical centre's position (m). The values here are
+# one robot's, calibrated without a target (the LiDAR's depth edges laid on each picture's edges;
+# the lens within about 2 %, the aim about 1 degree, the position about 3 cm): good enough to match
+# a box to a column of the cloud by its bearing. A camera moved, turned or run at another frame
+# size needs its own values, and so does a detector that must be accurate on your robot.
+detection:
+  ros__parameters:
+    # The network: `models` (the list of model hashes) and `engine` (this machine's TensorRT engine)
+    # are paths inside the app's folder, given by `make run`; `onnx` names the model in the list,
+    # whose hash is part of the engine's key.
+    onnx: dfine_n_coco_640_b1.onnx
+    cameras: [1, 2]
+    min_score: 0.5
+    decode_scale: 2
+    # How long a person's last box keeps them published, s; 0 for no bound. 10 s from a recorded walk
+    # with one person in the room, scored as a filter on the published sights: 5 s and below cost the
+    # person's time as fast as the phantoms'; 10 s cost 2 % of it and trims what a box named once and
+    # the cloud kept. A person whose name lapses keeps their id, hidden, until a box names them again.
+    named_within: 10.0
+    # Publish a column the LiDAR follows walking (this far within 3 s, m) that no camera names as an UNSEEN
+    # person (ayg_msgs/Person KIND_UNSEEN: drawn lighter, unlabelled, not counted); 0 off.
+    unseen_m: 0.0
+    camera1:
+      width: 768
+      height: 1024
+      f: 670.0
+      cx: 384.0
+      cy: 512.0
+      yaw: -1.0
+      pitch: -1.0
+      roll: 0.0
+      xyz: [0.29, 0.03, 0.0]
+    camera2:
+      width: 768
+      height: 1024
+      f: 680.0
+      cx: 384.0
+      cy: 512.0
+      yaw: 2.0
+      pitch: 5.5
+      roll: -2.5
+      xyz: [0.29, -0.04, 0.0]
