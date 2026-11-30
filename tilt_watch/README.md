@@ -6,8 +6,9 @@ own, `/tilt_watch/state` (latched). It only reads the robot, so it runs in any p
 It is the small app: a thin C++ node over a Rust library, the shape every app here takes.
 Copy it to start your own.
 
+In a shell on the robot's graph (on an Ayg: `source /etc/ayg/user/ros.bash`):
+
 ```sh
-source /etc/ayg/user/ros.bash
 make run
 ```
 

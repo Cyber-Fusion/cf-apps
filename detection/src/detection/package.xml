@@ -3,7 +3,7 @@
 <package format="3">
   <name>detection</name>
   <version>0.1.0</version>
-  <description>The people an Ayg robot sees, on the graph: a thin node over the app's library (detection_core) publishing /detection/people (ayg_msgs/People v2) and /detection/people/boxes</description>
+  <description>The people the robot sees, on the graph: a thin node over the app's library (detection_core) publishing /detection/people (ayg_msgs/People v2) and /detection/people/boxes</description>
   <maintainer email="apps@cyberfusion.invalid">CyberFusion</maintainer>
   <license>MIT</license>
 

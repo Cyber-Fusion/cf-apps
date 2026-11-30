@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# detection: what the user board needs before `make build` finds the network.
+# detection: what a Jetson needs before `make build` finds the network.
 #
 #   ./install.sh           install the packages and fetch the model
 #   ./install.sh --check   say what is missing; change nothing

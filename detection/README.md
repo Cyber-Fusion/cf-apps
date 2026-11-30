@@ -11,7 +11,8 @@ cameras' pictures pass through it. For a small app to copy, start from
 
 ## Set it up
 
-On the user board, once:
+On the computer that runs the app, once. Its network needs a Jetson with NVIDIA's apt
+repository; on an Ayg that is the user board, where the app is in `~/cf-apps/detection`:
 
 ```sh
 cd ~/cf-apps/detection
@@ -64,12 +65,48 @@ and the cameras again.
 | `/detection/people/boxes` | `ayg_msgs/PersonBoxes` | every processed picture's boxes |
 | `/detection/people/frames` | `sensor_msgs/CompressedImage` | the pictures people were named on, at most two a second a camera, only while read |
 
-`ayg docs detection` says what a message holds and how to read the stream; `ayg docs
-messages` has every field.
+"The messages", below, says what a message holds and how to read the stream.
 
-The cloud and the pictures are the expensive part of `reads`: the main board sends them to
-the user board for as long as the app has a reader. Stop reading `/detection/people` and it
-sends them no more.
+The cloud and the pictures are the expensive part of `reads`: the robot sends them to the
+app for as long as the app has a reader. Stop reading `/detection/people` and it sends
+them no more.
+
+## The messages
+
+`/detection/people` carries `ayg_msgs/msg/People`, reliable. On an Ayg, `ayg docs messages`
+has every field.
+
+| Field | What it holds |
+|---|---|
+| `header.frame_id` | The frame of every position: SLAM's `glim_odom`, or the estimator's `odom` |
+| `header.stamp` | The cloud the positions are placed at; the time of sending in a suspended message |
+| `schema_version` | 2 |
+| `session`, `pose_session` | The detector's session, and the SLAM session the positions belong to (0 for `odom`). A restart, a change of the pose's source or a new SLAM session starts a new detector session |
+| `base` | The robot's pose in that frame at that stamp. Meaningless while `FAULT_NO_POSE` is set |
+| `health`, `faults` | `HEALTH_READY`, `HEALTH_DEGRADED` or `HEALTH_SUSPENDED`, and why it is not ready: `FAULT_NO_ENGINE`, `FAULT_NO_CAMERA`, `FAULT_NO_POSE`, `FAULT_NO_CLOUD` |
+| `people` | The persons, the 32 nearest to the robot when there are more |
+
+Each person:
+
+| Field | What it holds |
+|---|---|
+| `id` | The person's number within a session; not kept across sessions |
+| `position` | Where the person is on the floor, in the message's frame, in metres |
+| `velocity`, `velocity_valid` | The person's velocity over the floor, in m/s. Use it only when `velocity_valid` is true |
+| `sight` | None or one camera box of this person: the camera's id, the frame's stamp, the picture's size and the box in its upright pixels |
+| `kind` | `KIND_NAMED`: a camera named this person. `KIND_UNSEEN`: the LiDAR follows them and no camera names them now |
+| `posture` | `POSTURE_UNKNOWN` today. `POSTURE_STANDING` and `POSTURE_SEATED` are there for a detector that tells them apart |
+
+How to read the stream:
+
+- Each message is the whole list at its stamp. A person who is not in it is not shown now;
+  one the app still follows comes back under the same `id`.
+- An app that has had no usable cloud or pose for 0.5 s sends a message twice a second with
+  `HEALTH_SUSPENDED`, its faults and no people.
+
+`/detection/people/boxes` (`ayg_msgs/msg/PersonBoxes`) carries, for each camera frame the app
+processed, its boxes (none, or up to 32), each with a score from 0 to 1, in pixels, with
+bearings in radians in `Base`.
 
 ## Calibration and parameters
 

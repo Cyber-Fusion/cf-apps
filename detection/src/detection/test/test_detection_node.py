@@ -55,7 +55,7 @@ def cloud(stamp):
 def test_idle_without_a_reader_then_people_v2_and_a_heartbeat(monkeypatch):
     monkeypatch.setenv('ROS_DOMAIN_ID', str(200 + os.getpid() % 20))
     monkeypatch.setenv('ROS_LOCALHOST_ONLY', '1')
-    # On a user board the shell's DDS profile binds a node to the robot's network: the test
+    # On a robot the shell's DDS profile may bind a node to the robot's network: the test
     # stays on this machine alone.
     monkeypatch.delenv('FASTDDS_DEFAULT_PROFILES_FILE', raising=False)
     monkeypatch.delenv('FASTRTPS_DEFAULT_PROFILES_FILE', raising=False)

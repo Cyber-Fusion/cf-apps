@@ -5,7 +5,7 @@ description = "Says when the body is level, tilted or over"
 # Whether it can command the body.
 moves_the_body = false
 
-# The robot's topics it takes. The main board sends them for as long as the app reads them.
+# The robot's topics it takes. The robot sends them for as long as the app reads them.
 reads = ["/imu/throttled"]
 
 # What it publishes, in message types the robot already has.

@@ -1,7 +1,7 @@
 # CyberFusion Apps
 
-Programs for an Ayg robot, one folder each. Run one, read how it is built, copy it to start
-your own.
+Programs for CyberFusion robots, one folder each. Run one, read how it is built, copy it to
+start your own.
 
 | App | What it does | Moves the body |
 |---|---|---|
@@ -10,8 +10,9 @@ your own.
 
 ## What an app is
 
-An app is a program that runs on the robot's user board and talks to the robot over its ROS 2
-graph. Every app is one folder with the same parts:
+An app is a program that talks to a robot over its ROS 2 graph. It is no part of the robot's
+own software: it runs beside it, wherever the robot's graph reaches. Every app is one folder
+with the same parts:
 
 ```text
 <app>/
@@ -20,30 +21,47 @@ graph. Every app is one folder with the same parts:
   Makefile       make build | test | run | clean
   libs/<name>/   the logic: a library that knows nothing of ROS, tested without a robot
   src/<pkg>/     the ROS 2 package: a thin C++ node that only moves messages
-  install.sh     only where the board lacks something the app needs
+  install.sh     only where the computer lacks something the app needs
 ```
 
 What holds for every app:
 
-- **It runs on the user board.** The main board runs the robot, and an app never runs there.
+- **It runs beside the robot's own software, not inside it.** An app runs on any computer on
+  the robot's graph. It is kept off the one that holds the robot on its legs, which carries
+  nothing else.
 - **The logic is a library, the node is thin.** The rule, the state machine or the tracker
   lives in `libs/`, with its tests and no ROS. It is written in Rust; where the data is heavy
   (a full cloud, a picture) it is C++. The node in `src/` subscribes, publishes and calls the
   library.
-- **It publishes message types the robot already has**: the robot's own (`ayg_msgs`) and the
-  standard ones. Then the bridge, a recording and a viewer read what the app publishes like
-  any other topic of the robot.
+- **It publishes message types the robot already has**: the robot's own and the standard
+  ones. Then the bridge, a recording and a viewer read what the app publishes like any other
+  topic of the robot.
 - **`app.toml` says what it costs and what it can do.** `reads` lists the robot's topics the
-  app takes. The main board sends them to the user board for as long as the app reads them,
-  so a full cloud or a camera's pictures are the expensive ones. `moves_the_body` says
-  whether the app can command the body.
+  app takes. The robot sends them to the app for as long as it reads them, so a full cloud
+  or a camera's pictures are the expensive ones. `moves_the_body` says whether the app can
+  command the body.
 - **Nothing starts by itself.** `make run` starts an app in your terminal and Ctrl-C stops it.
-- **Its names are its own.** Packages named `ayg_*` are the robot's; an app takes another
-  name, so it never stands in for a part of the robot.
+- **Its names are its own.** The names the robot's own software uses are the robot's (on an
+  Ayg, packages named `ayg_*`); an app takes another, so it never stands in for a part of
+  the robot.
 
 ## Run an app
 
-On the user board, in a shell on the robot's graph:
+In a shell on the robot's graph, in the app's folder:
+
+```sh
+make run
+```
+
+`make run` builds what is not built yet. `make test` runs the library's tests and the
+package's. `make clean` removes what the build wrote. An app's own `README.md` says what it
+needs beyond that: `detection` has an `install.sh` to run once.
+
+### On an Ayg
+
+Ayg is the robot these apps run on today. It carries them on its user board, the computer
+inside the robot that is yours, in `~/cf-apps`, and `/etc/ayg/user/ros.bash` puts a shell on
+the robot's graph:
 
 ```sh
 source /etc/ayg/user/ros.bash
@@ -51,15 +69,11 @@ cd ~/cf-apps/tilt_watch
 make run
 ```
 
-`make run` builds what is not built yet. `make test` runs the library's tests and the
-package's. `make clean` removes what the build wrote. If `~/cf-apps` is not on the board:
+If `~/cf-apps` is not there:
 
 ```sh
 git clone https://github.com/Cyber-Fusion/cf-apps ~/cf-apps
 ```
-
-An app's own `README.md` says what it needs beyond that: `detection` has an `install.sh` to
-run once.
 
 ## Write your own
 
@@ -69,8 +83,8 @@ run once.
 3. Make the node in `src/<pkg>` move your messages and call the library.
 4. Fill in `app.toml`, and write in `README.md` what the app does.
 
-`ayg docs programs` on the robot explains the pattern and the seam between the two languages.
-An app that others could use is welcome here as a pull request.
+On an Ayg, `ayg docs apps` explains the pattern and the seam between the two languages. An
+app that others could use is welcome here as a pull request.
 
 ## License
 

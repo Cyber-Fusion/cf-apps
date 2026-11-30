@@ -1,5 +1,5 @@
 # Each app's library is tested here without a robot and without ROS: that is what the split
-# between a library and a thin node buys. The nodes themselves are built on a user board.
+# between a library and a thin node buys. The nodes themselves are built on a robot.
 name: CI
 
 on:

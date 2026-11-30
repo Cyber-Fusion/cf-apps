@@ -1,4 +1,5 @@
-# detection: make build | test | engine | run | clean. In a shell that sourced /etc/ayg/user/ros.bash.
+# detection: make build | test | engine | run | clean. In a shell on the robot's graph
+# (on an Ayg: source /etc/ayg/user/ros.bash).
 SHELL := /bin/bash
 .DEFAULT_GOAL := build
 .PHONY: build test engine run clean help ros
@@ -16,7 +17,7 @@ ENGINE_TOOL := install/detection_core/bin/detection_engine
 ONNX_SHA = $(shell awk '$$2 == "$(ONNX)" {print $$1}' models.sha256)
 
 ros:
-	@[ -n "$$ROS_DISTRO" ] || { echo "ROS 2 is not set up in this shell: source /etc/ayg/user/ros.bash first" >&2; exit 1; }
+	@[ -n "$$ROS_DISTRO" ] || { echo "ROS 2 is not set up in this shell (on an Ayg: source /etc/ayg/user/ros.bash first)" >&2; exit 1; }
 
 build: ros ## Build the library and the node
 	colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
