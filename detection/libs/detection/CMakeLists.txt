@@ -63,6 +63,9 @@ set(DETECTION_TENSORRT_INCLUDE
     CACHE PATH "Where install.sh puts NvOnnxParser.h")
 find_path(NVINFER_INCLUDE NvInfer.h PATH_SUFFIXES aarch64-linux-gnu
                                                   x86_64-linux-gnu)
+# Looked for at every configure: a path cached by a build made before install.sh
+# ran would be the board's own header.
+unset(NVONNXPARSER_INCLUDE CACHE)
 find_path(
   NVONNXPARSER_INCLUDE NvOnnxParser.h
   HINTS ${DETECTION_TENSORRT_INCLUDE}
@@ -104,7 +107,7 @@ if(DETECTION_NETWORK
   # SYSTEM: TensorRT's headers deprecate parts of themselves, which is not this
   # build's to warn about.
   target_include_directories(
-    detection_network SYSTEM PRIVATE ${NVINFER_INCLUDE} ${NVONNXPARSER_INCLUDE})
+    detection_network SYSTEM PRIVATE ${NVONNXPARSER_INCLUDE} ${NVINFER_INCLUDE})
   target_link_libraries(
     detection_network PUBLIC detection_tracking ${NVINFER_LIB}
                                  ${NVONNXPARSER_LIB} CUDA::cudart)

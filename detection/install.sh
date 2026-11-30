@@ -128,16 +128,24 @@ elif [ "$CHECK" = 1 ]; then
   missing=1
 else
   v="$(version_of libnvinfer10)"
-  tmp="$(as_owner mktemp -d)"
-  say "taking the ONNX parser's header out of libnvonnxparsers-dev $v"
-  (cd "$tmp" && as_owner apt-get download "libnvonnxparsers-dev=$v" >/dev/null)
-  as_owner dpkg-deb --extract "$tmp"/libnvonnxparsers-dev_*.deb "$tmp/x"
   as_owner rm -rf "$HEADERS"
   as_owner mkdir -p "$HEADERS"
-  # Wherever the package keeps them (usr/include/<machine>/ on a Jetson).
-  as_owner find "$tmp/x" -name 'NvOnnx*.h' -exec cp {} "$HEADERS/" \;
+  if installed libnvonnxparsers-dev && [ "$(version_of libnvonnxparsers-dev)" = "$v" ]; then
+    # This board has the package at the runtime's version: its own files, no download.
+    say "copying the ONNX parser's header from this board's libnvonnxparsers-dev $v"
+    for h in $(dpkg -L libnvonnxparsers-dev | grep '/NvOnnx[^/]*\.h$' || true); do
+      as_owner cp "$h" "$HEADERS/"
+    done
+  else
+    tmp="$(as_owner mktemp -d)"
+    say "taking the ONNX parser's header out of libnvonnxparsers-dev $v"
+    (cd "$tmp" && as_owner apt-get download "libnvonnxparsers-dev=$v" >/dev/null)
+    as_owner dpkg-deb --extract "$tmp"/libnvonnxparsers-dev_*.deb "$tmp/x"
+    # Wherever the package keeps them (usr/include/<machine>/ on a Jetson).
+    as_owner find "$tmp/x" -name 'NvOnnx*.h' -exec cp {} "$HEADERS/" \;
+    as_owner rm -rf "$tmp"
+  fi
   printf '%s\n' "$v" | as_owner tee "$HEADERS/version" >/dev/null
-  as_owner rm -rf "$tmp"
   header_ok || { say "the ONNX parser's header could not be taken from its package" >&2; exit 1; }
 fi
 
